@@ -17,18 +17,18 @@ coasting. emit(kind, **fields) gets ("touch", down), ("move", dir, src) with src
 import math
 import time
 
-STEP = 560          # travel per focus step (~3 across the surface)
-LOCK = 140          # travel before the axis locks...
+STEP = 400          # travel per focus step (~3 across the surface)
+LOCK = 100          # travel before the axis locks...
 LOCK_RATIO = 1.5    # ...and by how much the major axis must win
 TURN = 1.25         # travel (in STEPs) on the other axis that switches the locked axis
 BACK = 1.4          # travel (in STEPs) needed to step back against the last step
-PACE = .12          # s between slide steps at the fastest
+PACE = .15          # s between slide steps at the fastest
 SETTLE = 3          # frames ignored after touch-down (the finger landing)
 GUARD = 2           # frames held back and dropped at lift (the finger rolling off)
 FLICK = 4200        # release speed (units/s) along the locked axis that coasts
-FLICK_MIN = 200     # least travel along the axis for a flick
-COAST_MAX = 4
-COAST_FIRST, FRICTION = .11, 1.3
+FLICK_MIN = 300     # least travel along the axis for a flick
+COAST_MAX = 5
+COAST_FIRST, FRICTION = .08, 1.1
 TILT_HZ, TILT_EPS, TILT_DEAD = 20, .05, .06
 
 
