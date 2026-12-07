@@ -134,8 +134,11 @@ def run_lab(args, source):
 def run_voice(args):
     from . import hcitap, voice
     try:
-        if args.out:
+        if args.out or args.assist:
             voice.libopus()
+	
+        if args.assist and (args.serve or args.replay):
+            raise ValueError("--assist requires live microphone capture")
         if args.replay:
             source, name = voice.replay(args.replay, args.remote), os.path.splitext(os.path.basename(args.replay))[0]
         else:
@@ -148,9 +151,18 @@ def run_voice(args):
                 return hcitap.serve_forever(mon, args.remote, args.serve)
             source = voice.client(args.socket) if args.socket else hcitap.frames(mon, args.remote)
             name = time.strftime("siri-%Y%m%d-%H%M%S")
+
+        bridge = None
+
+        if args.assist:
+                from .assist import Assist
+                bridge = Assist()
+
         n = 0
         for n, press in enumerate(voice.presses(source), 1):
             pk, wav = press.packets(), None
+            if bridge is not None and press.held and press.ended:
+                bridge.submit(voice.decode(pk))
             if args.out and press.held:                   # (none held: what's left of the press that woke the remote)
                 pcm = voice.decode(pk)
                 os.makedirs(args.out, 0o700, exist_ok=True)  # (only now: under sudo, it runs as the user again by then)
@@ -206,6 +218,8 @@ def main(argv=None):
                    "connected gen-1 Siri Remote's, from its hidraw node; with --replay, needed only if the remote "
                    "connected during the capture)")
     p.add_argument("--out", metavar="DIR", help="save each press as a WAV in DIR (without it: the JSON lines only)")
+    p.add_argument("--assist", action="store_true",
+    		help="transcribe Siri presses using Home Assistant")
     src = p.add_mutually_exclusive_group()
     src.add_argument("--replay", metavar="FILE", help="decode a btmon -w capture instead (any OS)")
     src.add_argument("--socket", metavar="PATH", help="read the frames from a tap serving on PATH (--serve, "
